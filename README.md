@@ -179,7 +179,20 @@ sudo cp deploy/bling-trello-sync-jhs.service /etc/systemd/system/
 sudo systemctl enable --now bling-trello-sync-jhs
 ```
 
-Em produção JH os units ativos podem ter outros nomes (`bling-trello`, `bling-trello-2`); o que importa é cada conta Bling ter um uvicorn com o `.env` dela.
+### Implantação após a migração para Bluehost
+
+A produção foi migrada do droplet DigitalOcean para uma VPS Bluehost. Verificação por SSH em **30/12/2026**:
+
+| Instância | Diretório | Serviço systemd | Escuta interna |
+|---|---|---|---|
+| JH | `/root/bling-trello-sync` | `bling-trello.service` | `127.0.0.1:8000` |
+| JHS | `/root/bling-trello-sync-2` | `bling-trello-2.service` | `127.0.0.1:8001` |
+
+Ambos os serviços estavam ativos e `/healthz` respondeu HTTP 200 nas duas portas. O reverse proxy ativo é Caddy. Os exemplos de host nos arquivos `.env.example*` não comprovam o destino DNS atual; antes de alterar domínio ou callback OAuth, confira a configuração efetiva no servidor e no Bling.
+
+A VPS não tinha Git disponível nessa verificação. Os 16 módulos Python operacionais de cada instância foram comparados com este repositório: não havia diferenças no conteúdo-fonte entre as duas instâncias nem mudanças operacionais ausentes no GitHub. A exceção é a nova rotina de arquivamento (módulo `arquivar.py` e extensão de `trello.py`), ainda não instalada nas pastas de produção nessa verificação. Essa comparação não inclui bancos, segredos, outros arquivos de implantação nem as instalações financeiras separadas.
+
+Não substitua `.env`, tokens ou SQLite durante atualizações. Não use `git reset --hard` nem uma cópia integral sobre a instalação para reconciliar versões. Confira as diferenças, faça backup privado e atualize apenas os arquivos necessários; reinícios ou alterações nos serviços precisam ser planejados separadamente.
 
 Ou manualmente: `uvicorn bling_trello_sync.main:app --host 127.0.0.1 --port 8000` (HTTPS via reverse proxy/Caddy).
 
