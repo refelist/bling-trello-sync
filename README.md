@@ -138,7 +138,7 @@ python -m bling_trello_sync.arquivar
 
 O padrão é **somente simulação**, com relatório JSON na saída: quadro, limite consultado na API, data de corte UTC, contagens e decisão por cartão. Não grave esse relatório no Git: ele contém nomes de clientes e links internos.
 
-A regra considera todas as listas do quadro de vendas configurado em `TRELLO_BOARD_ID`, somente cartões abertos e última atividade (`dateLastActivity`) estritamente anterior a 90 dias. Títulos no padrão `Pedido <numero> - <cliente>` são reconhecidos. TIC TRENS e TRIVIA TRENS são preservados inclusive com variações de pontuação no sufixo S.A.; títulos desconhecidos, cliente ausente e datas inválidas também são preservados para revisão.
+A regra considera todas as listas do quadro de vendas configurado em `TRELLO_BOARD_ID`, somente cartões abertos e última atividade (`dateLastActivity`) estritamente anterior a 90 dias. Títulos no padrão `Pedido <numero> - <cliente>` e no padrão legado `PV: <numero> <cliente> JH/JHS` são reconhecidos (incluindo variações de espaçamento). TIC TRENS e TRIVIA TRENS são preservados inclusive com variações de pontuação no sufixo S.A.; títulos desconhecidos, cliente ausente e datas inválidas também são preservados para revisão.
 
 Depois de revisar o relatório, o operador pode arquivar usando o ID completo do quadro:
 
