@@ -138,7 +138,7 @@ python -m bling_trello_sync.arquivar
 
 O padrão é **somente simulação**, com relatório JSON na saída: quadro, limite consultado na API, data de corte UTC, contagens e decisão por cartão. Não grave esse relatório no Git: ele contém nomes de clientes e links internos.
 
-A regra considera todas as listas do quadro de vendas configurado em `TRELLO_BOARD_ID`, somente cartões abertos e última atividade (`dateLastActivity`) estritamente anterior a 90 dias. Títulos no padrão `Pedido <numero> - <cliente>` são reconhecidos. TIC TRENS e TRIVIA TRENS são preservados inclusive com variações de pontuação no sufixo S.A.; títulos desconhecidos, cliente ausente e datas inválidas também são preservados para revisão.
+A regra considera todas as listas do quadro de vendas configurado em `TRELLO_BOARD_ID`, somente cartões abertos e última atividade (`dateLastActivity`) estritamente anterior a 90 dias. Títulos no padrão `Pedido <numero> - <cliente>` e no padrão legado `PV: <numero> <cliente> JH/JHS` são reconhecidos (incluindo variações de espaçamento). TIC TRENS e TRIVIA TRENS são preservados inclusive com variações de pontuação no sufixo S.A.; títulos desconhecidos, cliente ausente e datas inválidas também são preservados para revisão.
 
 Depois de revisar o relatório, o operador pode arquivar usando o ID completo do quadro:
 
@@ -179,7 +179,20 @@ sudo cp deploy/bling-trello-sync-jhs.service /etc/systemd/system/
 sudo systemctl enable --now bling-trello-sync-jhs
 ```
 
-Em produção JH os units ativos podem ter outros nomes (`bling-trello`, `bling-trello-2`); o que importa é cada conta Bling ter um uvicorn com o `.env` dela.
+### Implantação após a migração para Bluehost
+
+A produção foi migrada do droplet DigitalOcean para uma VPS Bluehost. Verificação por SSH em **30/12/2026**:
+
+| Instância | Diretório | Serviço systemd | Escuta interna |
+|---|---|---|---|
+| JH | `/root/bling-trello-sync` | `bling-trello.service` | `127.0.0.1:8000` |
+| JHS | `/root/bling-trello-sync-2` | `bling-trello-2.service` | `127.0.0.1:8001` |
+
+Ambos os serviços estavam ativos e `/healthz` respondeu HTTP 200 nas duas portas. O reverse proxy ativo é Caddy. Os exemplos de host nos arquivos `.env.example*` não comprovam o destino DNS atual; antes de alterar domínio ou callback OAuth, confira a configuração efetiva no servidor e no Bling.
+
+A VPS não tinha Git disponível nessa verificação. Os 16 módulos Python operacionais de cada instância foram comparados com este repositório: não havia diferenças no conteúdo-fonte entre as duas instâncias nem mudanças operacionais ausentes no GitHub. A exceção é a nova rotina de arquivamento (módulo `arquivar.py` e extensão de `trello.py`), ainda não instalada nas pastas de produção nessa verificação. Essa comparação não inclui bancos, segredos, outros arquivos de implantação nem as instalações financeiras separadas.
+
+Não substitua `.env`, tokens ou SQLite durante atualizações. Não use `git reset --hard` nem uma cópia integral sobre a instalação para reconciliar versões. Confira as diferenças, faça backup privado e atualize apenas os arquivos necessários; reinícios ou alterações nos serviços precisam ser planejados separadamente.
 
 Ou manualmente: `uvicorn bling_trello_sync.main:app --host 127.0.0.1 --port 8000` (HTTPS via reverse proxy/Caddy).
 

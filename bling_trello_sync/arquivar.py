@@ -30,7 +30,9 @@ def motivo(card: dict[str, Any], board_id: str, corte: datetime) -> str:
     if re.search(r"\b(?:tic|trivia) trens\b", normalizado):
         return "cliente_protegido"
     cliente = re.fullmatch(r"Pedido\s+\d+\s+-\s+(.+)", nome.strip(), flags=re.IGNORECASE)
-    if not cliente or normalizar_nome(cliente[1]) in {"", "sem contato"}:
+    if cliente is None:
+        cliente = re.fullmatch(r"PV:\s*\d+\s+(.+?)\s+JHS?", nome.strip(), flags=re.IGNORECASE)
+    if not cliente or normalizar_nome(cliente[1]) in {"", "sem contato", "jh", "jhs"}:
         return "cliente_nao_identificado"
     try:
         ultima = datetime.fromisoformat(card["dateLastActivity"].replace("Z", "+00:00"))

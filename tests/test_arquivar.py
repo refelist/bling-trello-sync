@@ -19,8 +19,9 @@ def card(**campos):
 @pytest.mark.parametrize("cliente", [
     "TIC TRENS S.A", "TRIVIA TRENS S.A", "tic trens s/a", "TRIVIA  TRENS S. A.",
 ])
-def test_preserva_protegidos(cliente):
-    assert motivo(card(name=f"Pedido 123 - {cliente}"), "vendas", CORTE) == "cliente_protegido"
+@pytest.mark.parametrize("formato", ["Pedido 123 - {}", "PV:  123  {}  JH", "PV:123 {} JHS"])
+def test_preserva_protegidos(cliente, formato):
+    assert motivo(card(name=formato.format(cliente)), "vendas", CORTE) == "cliente_protegido"
 
 
 @pytest.mark.parametrize("campos,esperado", [
@@ -29,6 +30,13 @@ def test_preserva_protegidos(cliente):
     ({"closed": None}, "arquivado_ou_estado_invalido"),
     ({"idBoard": "compras"}, "outro_quadro"),
     ({"name": "Compra 123 - Outro Cliente"}, "cliente_nao_identificado"),
+    ({"name": "PV: 1234  CLIENTE EXEMPLO S A   JH"}, "arquivar"),
+    ({"name": "PV:5678 CLIENTE INDUSTRIAL LTDA JHS"}, "arquivar"),
+    ({"name": "PV:  9012  Cliente   JHS"}, "arquivar"),
+    ({"name": "PV: 123 Sem contato JH"}, "cliente_nao_identificado"),
+    ({"name": "PV: 123 JH"}, "cliente_nao_identificado"),
+    ({"name": "PV: 123 Cliente"}, "cliente_nao_identificado"),
+    ({"name": "PV: 123 ... JHS"}, "cliente_nao_identificado"),
     ({"name": "Pedido 123 - Sem contato"}, "cliente_nao_identificado"),
     ({"name": "Pedido 123 - ..."}, "cliente_nao_identificado"),
     ({"name": None}, "titulo_invalido"),
