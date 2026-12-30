@@ -126,5 +126,17 @@ class TrelloClient:
     def comentar(self, card_id: str, texto: str) -> dict[str, Any]:
         return self._request("POST", f"/cards/{card_id}/actions/comments", corpo={"text": texto})
 
+    def obter_quadro(self, board_id: str) -> dict[str, Any]:
+        return self._request("GET", f"/boards/{board_id}", {"fields": "id,name,closed,limits"})
+
+    def listar_cards_abertos(self, board_id: str) -> list[dict[str, Any]]:
+        return self._request(
+            "GET", f"/boards/{board_id}/cards/open",
+            {"fields": "id,name,idBoard,idList,closed,dateLastActivity,shortUrl"},
+        )
+
     def obter_card(self, card_id: str) -> dict[str, Any]:
-        return self._request("GET", f"/cards/{card_id}", {"fields": "id,name,idList,closed,shortUrl"})
+        return self._request(
+            "GET", f"/cards/{card_id}",
+            {"fields": "id,name,idBoard,idList,closed,dateLastActivity,shortUrl"},
+        )

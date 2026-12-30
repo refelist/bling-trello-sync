@@ -128,6 +128,28 @@ python -m bling_trello_sync.cli sincronizar-pedido 12345678
 
 Na primeira execução sem filtro, a janela padrão é de 30 dias. Se houver erro, o marcador de última sincronização **não** avança.
 
+## Arquivamento de vendas sem atividade
+
+Execute na pasta da instalação, com o `.env` da conta que acessa o quadro **Pedidos de Venda**:
+
+```bash
+python -m bling_trello_sync.arquivar
+```
+
+O padrão é **somente simulação**, com relatório JSON na saída: quadro, limite consultado na API, data de corte UTC, contagens e decisão por cartão. Não grave esse relatório no Git: ele contém nomes de clientes e links internos.
+
+A regra considera todas as listas do quadro de vendas configurado em `TRELLO_BOARD_ID`, somente cartões abertos e última atividade (`dateLastActivity`) estritamente anterior a 90 dias. Títulos no padrão `Pedido <numero> - <cliente>` são reconhecidos. TIC TRENS e TRIVIA TRENS são preservados inclusive com variações de pontuação no sufixo S.A.; títulos desconhecidos, cliente ausente e datas inválidas também são preservados para revisão.
+
+Depois de revisar o relatório, o operador pode arquivar usando o ID completo do quadro:
+
+```bash
+python -m bling_trello_sync.arquivar --executar --confirmar-quadro ID_COMPLETO_DO_QUADRO
+```
+
+A execução relê cada candidato antes de arquivar e revalida quadro, cliente, estado e atividade. Há uma pequena janela entre a releitura e o arquivamento: evite executar durante movimentações intensas. Falhas interrompem a rotina; cartões já arquivados não são desfeitos automaticamente. Nenhum cartão é excluído e nenhum vínculo pedido→cartão é removido do SQLite. Não há agendamento automático.
+
+**Atenção:** a sincronização de vendas existente reabre cartões quando o pedido volta a ser processado (`closed=False`). Atualizações automáticas também contam como atividade do Trello; não é apenas atividade humana. Arquivados deixam de contar no limite de cartões visíveis, mas continuam no limite total do quadro.
+
 ## Modo servidor (produção)
 
 O serviço FastAPI em `bling_trello_sync.main` expõe:
